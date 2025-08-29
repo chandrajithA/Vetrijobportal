@@ -1,0 +1,60 @@
+<!-- portal/templates/portal/job_detail.html -->
+{% extends 'portal/base.html' %}
+{% block title %}{{ job.title }} · Job Portal{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="job-detail">
+    <div class="job-main">
+      <h1>{{ job.title }}</h1>
+      <p class="meta">{{ job.company }} · {{ job.location }} · {{ job.category.name }}</p>
+      <article class="description">
+        {{ job.description|linebreaks }}
+      </article>
+    </div>
+
+    <aside class="apply-box">
+      <h3>Apply Now</h3>
+      {% if user.is_authenticated %}
+        {% if already_applied %}
+          <p class="muted">You have already applied to this job.</p>
+        {% else %}
+          <form method="post" enctype="multipart/form-data" id="applyForm">
+            {% csrf_token %}
+            <div class="field">
+              <label>Upload Resume (.pdf, .doc, .docx, &lt; 2MB)</label>
+              {{ form.resume }}
+            </div>
+            <button class="btn btn-primary">Submit Application</button>
+          </form>
+        {% endif %}
+      {% else %}
+        <p>Please <a href="{% url 'portal:auth_toggle' %}">log in</a> to apply.</p>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Basic front-end check (mirrors server validation)
+  document.getElementById('applyForm')?.addEventListener('submit', function(e) {
+    const input = this.querySelector('input[type="file"]');
+    if (!input || !input.files.length) {
+      alert('Please select a resume.');
+      e.preventDefault(); return;
+    }
+    const file = input.files[0];
+    const okExt = ['pdf','doc','docx'];
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (!okExt.includes(ext)) {
+      alert('Allowed: .pdf, .doc, .docx');
+      e.preventDefault(); return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      alert('Max size is 2MB.');
+      e.preventDefault(); return;
+    }
+  });
+</script>
+{% endblock %}

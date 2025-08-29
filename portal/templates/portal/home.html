@@ -1,0 +1,52 @@
+<!-- portal/templates/portal/home.html -->
+{% extends 'portal/base.html' %}
+{% block title %}Home · Job Portal{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-content">
+    <h1>Find Your Next <span>Opportunity</span></h1>
+    <p>Search thousands of jobs by category and location.</p>
+    <a class="btn btn-primary" href="{% url 'portal:job_list' %}">Browse Jobs</a>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">Browse by Category</h2>
+  <div class="grid categories">
+    {% for c in categories %}
+      <a class="card category-card" href="{% url 'portal:job_list' %}?category={{ c.id }}">
+        <div class="card-body">
+          <h3>{{ c.name }}</h3>
+          <p>{{ c.jobs.count }} jobs</p>
+        </div>
+      </a>
+    {% empty %}
+      <p>No categories yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">Latest Jobs</h2>
+  
+  <div class="grid jobs">
+    {% for j in latest_jobs %}
+      <div class="card job-card">
+        <div class="card-body">
+          <h3 class="job-title"><a href="{% url 'portal:job_detail' j.id %}">{{ j.title }}</a></h3>
+          <p class="meta">{{ j.company }} · {{ j.location }} · {{ j.category.name }}</p>
+          <p class="desc clamp-4">{{ j.description}}</p>
+          <a class="btn btn-outline" href="{% url 'portal:job_detail' j.id %}">View Details</a>
+        </div>
+      </div>
+    {% empty %}
+      <p>No jobs posted yet.</p>
+    {% endfor %}
+  </div>
+  {% if total_jobs > 6 %}
+    <div class="text-center" style="margin-top: 20px;text-align:center">
+      <a class="btn btn-primary" href="{% url 'portal:job_list' %}">View All Jobs</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,87 @@
+<!-- portal/templates/portal/job_list.html -->
+{% extends 'portal/base.html' %}
+{% block title %}Jobs · Job Portal{% endblock %}
+{% block content %}
+<section class="section">
+  <h2 class="section-title">Job Listings</h2>
+
+  <form class="filters" method="get">
+    <div class="field">
+      <label>Category</label>
+      <select name="category">
+        <option value="">All</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if selected_category == c.id %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Location</label>
+      <input type="text" name="location" value="{{ location }}" placeholder="e.g. Chennai, Remote" />
+    </div>
+    <button class="btn btn-primary">Filter</button>
+  </form>
+
+  <div class="grid jobs">
+    {% for j in page_obj %}
+      <div class="card job-card">
+        <div class="card-body">
+          <h3 class="job-title"><a href="{% url 'portal:job_detail' j.id %}">{{ j.title }}</a></h3>
+          <p class="meta">{{ j.company }} · {{ j.location }} · {{ j.category.name }}</p>
+          <p class="desc clamp-4">{{ j.description}}</p>
+
+          <div class="actions">
+            <a class="btn btn-outline" href="{% url 'portal:job_detail' j.id %}">View</a>
+            {% if user.is_authenticated %}
+              {% if j.id in saved_ids %}
+                <form method="post" action="{% url 'portal:unsave_job' j.id %}" class="inline">
+                  {% csrf_token %}
+                <button class="btn saved">Saved</button>
+                </form>
+              {% else %}
+                <form method="post" action="{% url 'portal:save_job' j.id %}" class="inline">
+                  {% csrf_token %}
+                  <button class="btn">Save Job</button>
+                </form>
+              {% endif %}
+            {% else %}
+              <a class="btn" href="{% url 'portal:auth_toggle' %}">Login to Save</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p>No jobs match your filters.</p>
+    {% endfor %}
+  </div>
+
+ {% if is_paginated %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <a href="?page=1">&laquo; First</a>
+      <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+    {% else %}
+      <span class="disabled">&laquo; First</span>
+      <span class="disabled">Previous</span>
+    {% endif %}
+
+    {# Loop through page numbers #}
+    {% for num in page_obj.paginator.page_range %}
+      {% if page_obj.number == num %}
+        <span class="current">{{ num }}</span>
+      {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+        <a href="?page={{ num }}">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}">Next</a>
+      <a href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+    {% else %}
+      <span class="disabled">Next</span>
+      <span class="disabled">Last &raquo;</span>
+    {% endif %}
+  </div>
+{% endif %}
+</section>
+{% endblock %}
